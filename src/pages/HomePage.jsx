@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import Hero from "../components/Home/hero";
+import Seo from "../components/Seo";
 
 const Hero2 = lazy(() => import("../components/Shared/TextPressure"));
 const About = lazy(() => import("./about"));
@@ -18,6 +19,7 @@ function SectionFallback({ height = "50vh" }) {
 export default function HomePage({ isAppLoading }) {
   return (
     <>
+      <Seo path="/" />
       <Hero isAppLoading={isAppLoading} />
 
       <Suspense fallback={<SectionFallback height="45vh" />}>

@@ -10,6 +10,7 @@ import { ThemeContext } from "../context/ThemeContext";
 import { FolderOpen, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import DecryptedText from "../components/Shared/DecryptedText";
+import Seo from "../components/Seo";
 
 const ART_ITEMS = [
   { image: "/art/1.jpg", year: "2024" },
@@ -198,11 +199,16 @@ const Art = () => {
   };
 
   return (
-    <motion.main
+    <motion.div
       className={`min-h-screen overflow-hidden transition-colors duration-500 ${
         isDarkMode ? "bg-zinc-900 text-white" : "bg-[#faf9f9] text-black"
       }`}
     >
+      <Seo
+        title="Art & Design"
+        path="/art"
+        description="Galeri karya seni dan desain digital Ananta Firdaus, eksplorasi di persimpangan antara logika pemrograman dan seni digital saat sedang tidak menulis kode."
+      />
       <header
         className={`relative z-20 border-b backdrop-blur-xl ${
           isDarkMode
@@ -288,7 +294,7 @@ const Art = () => {
           </AnimatePresence>,
           document.body,
         )}
-    </motion.main>
+    </motion.div>
   );
 };
 

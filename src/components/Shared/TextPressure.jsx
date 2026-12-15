@@ -213,7 +213,7 @@ const TextPressure = ({
       style={{ backgroundColor: backgroundColor, transition: 'background-color 0.3s ease' }} 
     >
       {styleElement}
-      <h1
+      <div
         ref={titleRef}
         className={`text-pressure-title ${
           flex ? 'flex justify-between' : ''
@@ -244,7 +244,7 @@ const TextPressure = ({
             {char === ' ' ? '\u00A0' : char}
           </span>
         ))}
-      </h1>
+      </div>
     </div>
   );
 };

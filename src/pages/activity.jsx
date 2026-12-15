@@ -14,6 +14,7 @@ import DecryptedText from "../components/Shared/DecryptedText";
 import { ThemeContext } from "../context/ThemeContext";
 
 import "../index.css";
+import Seo from "../components/Seo";
 
 /* =========================
    LAZY LOAD SEMUA KOMPONEN BERAT
@@ -259,6 +260,11 @@ const Activity = () => {
         isDarkMode ? "bg-zinc-900 text-white" : "bg-[#faf9f9] text-black"
       }`}
     >
+      <Seo
+        title="Activity"
+        path="/activity"
+        description="Aktivitas Ananta Firdaus secara live: grafik kontribusi GitHub, statistik coding WakaTime, status Discord, statistik scanner, serta statistik TETR.IO dan Steam."
+      />
       <div
         className={`top-0 z-40 border-b backdrop-blur-lg ${
           isDarkMode

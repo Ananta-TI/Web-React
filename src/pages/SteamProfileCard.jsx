@@ -638,9 +638,9 @@ export default function SteamProfileCard({
 
           <div className="min-w-0 flex-1 pb-1 text-white">
             <div className="flex min-w-0 items-center gap-3">
-              <h1 className="truncate text-3xl font-black leading-none tracking-tight sm:text-4xl">
+              <h2 className="truncate text-3xl font-black leading-none tracking-tight sm:text-4xl">
                 {profile.personaname}
-              </h1>
+              </h2>
               <span className="rounded-full border border-blue-400/40 bg-blue-500/20 px-2.5 py-1 text-xs font-black text-blue-200">
                 LVL {data.level || 0}
               </span>

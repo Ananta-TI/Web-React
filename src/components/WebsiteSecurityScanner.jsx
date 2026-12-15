@@ -18,6 +18,7 @@ import DetectionTab from "./WebsiteScanner/DetectionTab";
 import DetailsTab from "./WebsiteScanner/DetailsTab";
 import IntelligenceTab from "./WebsiteScanner/IntelligenceTab";
 import BehaviorTab from "./WebsiteScanner/BehaviorTab";
+import Seo from "./Seo";
 
 // ============= CONFIGURATION =============
 const BACKEND_CONFIG = {
@@ -880,6 +881,11 @@ export default function WebsiteSecurityScanner() {
     <div
       className={`${isDarkMode ? "bg-zinc-900 text-white" : "bg-[#faf9f9] text-zinc-900"} min-h-screen font-sans transition-colors duration-500`}
     >
+      <Seo
+        title="Security Scanner"
+        path="/scanner"
+        description="Security Scanner buatan Ananta Firdaus untuk memeriksa URL, file, hash, IP, dan domain lewat VirusTotal dengan cepat dan mudah langsung dari browser."
+      />
       <Header isDarkMode={isDarkMode} />
 
       <div className="container mx-auto px-4 py-10 max-w-5xl">

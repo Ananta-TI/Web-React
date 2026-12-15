@@ -19,9 +19,9 @@ const ScrollProgress = lazy(() => import("./components/Home/ScrollProgress"));
 const AllProjects = lazy(() => import("./pages/AllProjects"));
 const Certificates = lazy(() => import("./pages/Certificates"));
 const Scanner = lazy(() => import("./components/WebsiteSecurityScanner"));
-const Timeline = lazy(() => import("./pages/timeline"));
 const Art = lazy(() => import("./pages/Art"));
 const Activity = lazy(() => import("./pages/activity"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const Analytics = lazy(() =>
   import("@vercel/analytics/react").then((mod) => ({
@@ -228,15 +228,6 @@ const isMobile = useIsMobile();
               />
 
               <Route
-                path="/timeline"
-                element={
-                  <LazyPage>
-                    <Timeline />
-                  </LazyPage>
-                }
-              />
-
-              <Route
                 path="/all-projects"
                 element={
                   <LazyPage>
@@ -268,6 +259,15 @@ const isMobile = useIsMobile();
                 element={
                   <LazyPage>
                     <Activity />
+                  </LazyPage>
+                }
+              />
+
+              <Route
+                path="*"
+                element={
+                  <LazyPage>
+                    <NotFound />
                   </LazyPage>
                 }
               />

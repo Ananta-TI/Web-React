@@ -10,6 +10,7 @@ import { ThemeContext } from "../context/ThemeContext";
 import { FolderOpen, X } from "lucide-react";
 import { createPortal } from "react-dom";
 import DecryptedText from "../components/Shared/DecryptedText";
+import Seo from "../components/Seo";
 
 const CERTIFICATES = [
   { image: "/sertifikat/1.jpg", year: "2024" },
@@ -171,11 +172,16 @@ const Certificates = () => {
   };
 
   return (
-    <motion.main
+    <motion.div
       className={`min-h-screen overflow-hidden transition-colors duration-500 ${
         isDarkMode ? "bg-zinc-900 text-white" : "bg-[#faf9f9] text-black"
       }`}
     >
+      <Seo
+        title="Sertifikat"
+        path="/certificates"
+        description="Koleksi sertifikat Ananta Firdaus dari kursus, pelatihan, dan kompetisi yang telah diselesaikan selama 2024–2026 sebagai mahasiswa Teknik Informatika PCR."
+      />
       <header
         className={`relative z-20 border-b backdrop-blur-xl ${
           isDarkMode
@@ -263,7 +269,7 @@ const Certificates = () => {
           </AnimatePresence>,
           document.body,
         )}
-    </motion.main>
+    </motion.div>
   );
 };
 

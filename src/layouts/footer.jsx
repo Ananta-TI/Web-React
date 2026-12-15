@@ -500,7 +500,7 @@ export default function Footer() {
           )}
         >
           <div className="z-10 font-mono font-bold">
-            © 2025 All Rights Reserved
+            © {new Date().getFullYear()} All Rights Reserved
           </div>
 
           <button

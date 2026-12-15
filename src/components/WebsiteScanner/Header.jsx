@@ -14,7 +14,7 @@ const Header = ({ isDarkMode }) => {
           </div>
         </div>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center mb-8">
-<h2 className="text-3xl sm:text-4xl mt-6 sm:mt-10 px-4 sm:px-8 md:px-20 lg:px-60 md:text-7xl font-lyrae font-bold transition-colors duration-500">
+<h1 className="text-3xl sm:text-4xl mt-6 sm:mt-10 px-4 sm:px-8 md:px-20 lg:px-60 md:text-7xl font-lyrae font-bold transition-colors duration-500">
           <DecryptedText
             text="Security Scanner"
             speed={100}
@@ -22,7 +22,7 @@ const Header = ({ isDarkMode }) => {
             sequential
             animateOn="view"
           />
-        </h2>          
+        </h1>          
         <p className={`text-lg font-mono ${isDarkMode ? "text-zinc-400" : "text-gray-600"}`}>Scan URLs, files, or hashes more easily and quickly.</p>
         </motion.div>
       </div>

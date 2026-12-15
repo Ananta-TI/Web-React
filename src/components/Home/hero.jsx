@@ -88,6 +88,8 @@ export default function Hero({ isAppLoading }) {
         isDarkMode ? "bg-zinc-900 text-white" : "bg-[#faf9f9] text-black"
       }`}
     >
+      <h1 className="sr-only">Ananta Firdaus — Web Developer &amp; UI/UX Designer</h1>
+
       {/* ─────────────────────────────────────────────────────────────────── */}
       {/* DOT GRID + MOUSE TRAIL (auxia.io) */}
       {/* ─────────────────────────────────────────────────────────────────── */}

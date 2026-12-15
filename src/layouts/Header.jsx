@@ -301,7 +301,6 @@ export default function Header() {
     if (link === "/all-projects") return "PROJECTS";
     if (link === "/certificates") return "CERTIFICATES";
     if (link === "/scanner") return "SCANNER";
-    if (link === "/timeline") return "TIMELINE";
     if (link === "/art") return "ART";
     if (link === "/activity") return "ACTIVITY";
 

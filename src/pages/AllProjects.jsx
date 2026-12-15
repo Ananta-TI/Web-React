@@ -31,6 +31,7 @@ import {
 import DecryptedText from "../components/Shared/DecryptedText";
 import RevealButton from "../components/Shared/Button"; // Sesuaikan path-nya ya
 import { ThemeContext } from "../context/ThemeContext";
+import Seo from "../components/Seo";
 
 const allProjects = [
   {
@@ -618,6 +619,11 @@ export default function AllProjects() {
         isDarkMode ? "bg-zinc-900 text-white" : "bg-[#faf9f9] text-black"
       }`}
     >
+      <Seo
+        title="All Projects"
+        path="/all-projects"
+        description="Kumpulan proyek web Ananta Firdaus, dari HTML, CSS, dan JavaScript dasar hingga aplikasi React, Laravel, dan Tailwind CSS, lengkap dengan demo dan repo."
+      />
       <div
         className={`top-0 z-40 border-b backdrop-blur-lg transition-colors duration-500 ${
           isDarkMode

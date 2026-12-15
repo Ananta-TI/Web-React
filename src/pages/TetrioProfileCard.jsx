@@ -139,13 +139,13 @@ export default function TetrioProfileCard({
         <div className="absolute right-0 top-0 h-64 w-64 rounded-full bg-indigo-500/10 blur-3xl" />
 
         <div className="relative z-10 flex items-center justify-between">
-          <h1
+          <h2
             className={`bg-gradient-to-r bg-clip-text text-2xl font-black uppercase tracking-[0.3em] text-transparent ${
               isDarkMode ? "from-white to-gray-500" : "from-black to-gray-400"
             }`}
           >
             Tetr.io
-          </h1>
+          </h2>
 
           <button
             onClick={loadData}
