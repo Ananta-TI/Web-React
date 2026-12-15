@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext, memo } from "react";
+import { useState, useEffect, useContext, useRef, memo } from "react";
 import {
   Github,
   Linkedin,
@@ -17,7 +17,12 @@ import {
   Sun,
   Moon,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+  useAnimate,
+} from "framer-motion";
 import { ThemeContext } from "../context/ThemeContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import GooeyNav from "../components/GooeyNav";
@@ -98,6 +103,64 @@ const ThemeToggleButton = memo(function ThemeToggleButton({
   );
 });
 
+// ==========================================
+// LEDAKAN PARTIKEL SAAT ISLAND JADI HAMBURGER
+// ==========================================
+const BURST_PARTICLES = Array.from({ length: 14 }, (_, i) => {
+  const angle = (i / 14) * Math.PI * 2 + (i % 2 ? 0.2 : 0);
+  const distance = 46 + (i % 3) * 14;
+  return {
+    x: Math.cos(angle) * distance,
+    y: Math.sin(angle) * distance,
+    size: 4 + (i % 3) * 2,
+    delay: (i % 4) * 0.02,
+  };
+});
+
+function IslandBurst({ isDarkMode }) {
+  const color = isDarkMode ? "#f4f4f5" : "#18181b";
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-20"
+    >
+      {/* Gelombang kejut */}
+      <motion.span
+        className="absolute inset-0 rounded-full border-2"
+        style={{ borderColor: color }}
+        initial={{ scale: 1, opacity: 0.9 }}
+        animate={{ scale: 2.4, opacity: 0 }}
+        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+      />
+      <motion.span
+        className="absolute inset-0 rounded-full border"
+        style={{ borderColor: color }}
+        initial={{ scale: 1, opacity: 0.7 }}
+        animate={{ scale: 1.8, opacity: 0 }}
+        transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+      />
+
+      {/* Partikel */}
+      {BURST_PARTICLES.map((p, i) => (
+        <motion.span
+          key={i}
+          className="absolute left-1/2 top-1/2 rounded-full"
+          style={{
+            width: p.size,
+            height: p.size,
+            marginLeft: -p.size / 2,
+            marginTop: -p.size / 2,
+            background: color,
+          }}
+          initial={{ x: 0, y: 0, scale: 1.4, opacity: 1 }}
+          animate={{ x: p.x, y: p.y, scale: 0, opacity: 0 }}
+          transition={{ duration: 0.75, delay: p.delay, ease: [0.16, 1, 0.3, 1] }}
+        />
+      ))}
+    </span>
+  );
+}
+
 export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -105,15 +168,90 @@ export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [hoveredLink, setHoveredLink] = useState(null);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
   const { isDarkMode, setIsDarkMode } = useContext(ThemeContext);
   const [isThemeChanging, setIsThemeChanging] = useState(false);
   const [isShowcaseOpen, setIsShowcaseOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() =>
+    typeof window !== "undefined" ? window.scrollY > 100 : false
+  );
   const [isDesktopShowcaseOpen, setIsDesktopShowcaseOpen] = useState(false);
 
-  const showFullNavbar = !isScrolled;
+  const [isMorphing, setIsMorphing] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+
+  // Pill penuh hanya di desktop saat mentok atas; selain itu jadi hamburger.
+  // Saat sidebar terbuka tetap hamburger supaya tombol tutupnya tidak hilang.
+  const isCompact = isMobile || isScrolled || isOpen;
+  // Pill dibuat kebalikan dari tema supaya kontras dengan latar halaman
+  const pillIsDark = !isDarkMode;
   const { transitionTo } = usePageTransition();
+
+  const islandTransition = shouldReduceMotion
+    ? { duration: 0 }
+    : { layout: { type: "spring", stiffness: 210, damping: 21, mass: 1 } };
+
+  const contentTransition = shouldReduceMotion
+    ? { duration: 0 }
+    : { duration: 0.4, ease: [0.22, 1, 0.36, 1] };
+
+  const iconTransition = shouldReduceMotion
+    ? { duration: 0 }
+    : { type: "spring", stiffness: 380, damping: 14, delay: 0.12 };
+
+  // Efek fantasi: jelly, ledakan partikel, kilau
+  const [islandScope, animateIsland] = useAnimate();
+  const [burstId, setBurstId] = useState(null);
+  const [sweepId, setSweepId] = useState(null);
+  const pendingMorph = useRef(null);
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    if (shouldReduceMotion || !islandScope.current) return;
+
+    pendingMorph.current = isCompact ? "compact" : "full";
+
+    // Squash & stretch ala jelly saat berubah bentuk
+    animateIsland(
+      islandScope.current,
+      {
+        scaleX: [1, 1.1, 0.9, 1.04, 0.98, 1],
+        scaleY: [1, 0.78, 1.12, 0.96, 1.02, 1],
+      },
+      { duration: 0.85, ease: "easeInOut" }
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isCompact]);
+
+  const handleMorphComplete = () => {
+    setIsMorphing(false);
+    const target = pendingMorph.current;
+    pendingMorph.current = null;
+    if (target === "compact") setBurstId(Date.now());
+    if (target === "full") setSweepId(Date.now());
+  };
+
+  useEffect(() => {
+    if (!burstId) return;
+    const t = setTimeout(() => setBurstId(null), 900);
+    return () => clearTimeout(t);
+  }, [burstId]);
+
+  useEffect(() => {
+    if (!sweepId) return;
+    const t = setTimeout(() => setSweepId(null), 1100);
+    return () => clearTimeout(t);
+  }, [sweepId]);
+
+  useEffect(() => {
+    if (isCompact) setIsDesktopShowcaseOpen(false);
+  }, [isCompact]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -367,34 +505,142 @@ export default function Header() {
 
   return (
     <div className="relative">
-      {/* Top Bar / Navbar */}
+      {/* Top Bar / Navbar — "Dynamic Island" */}
       <div
-        className={`fixed z-[60] transition-all duration-500 ease-in-out flex items-center justify-between pointer-events-none ${
-          showFullNavbar
-            ? `top-0 left-0 right-0 px-6 py-5 md:px-12 md:py-6 w-full ${
-                isDarkMode ? "bg-transparent " : "bg-transparent"
-              }`
-            : "top-4 right-4 left-4 md:right-8 md:left-8"
+        className={`pointer-events-none fixed inset-x-0 top-0 z-[60] flex ${
+          isCompact
+            ? isScrolled
+              ? "justify-end px-4 pt-4 md:px-8"
+              : "justify-end px-6 pt-5 md:px-12"
+            : "justify-center px-6 pt-5 md:px-12"
         }`}
       >
-        {/* Logo */}
-        <span
-          onClick={() => handleNavigation("/")}
-          className={`text-2xl font-bold p-0 pointer-events-auto cursor-none cursor-target transition-colors ${
-            isDarkMode ? "text-white" : "text-zinc-800"
+        <div
+          ref={islandScope}
+          className="pointer-events-auto relative"
+        >
+        <motion.div
+          layout
+          initial={false}
+          transition={islandTransition}
+          onLayoutAnimationStart={() => setIsMorphing(true)}
+          onLayoutAnimationComplete={handleMorphComplete}
+          style={{ borderRadius: 9999 }}
+          className={`relative shadow-xl transition-colors duration-500 ${
+            isCompact || isMorphing ? "overflow-hidden" : "overflow-visible"
+          } ${
+            isCompact
+              ? isDarkMode
+                ? "border border-transparent bg-zinc-100 hover:bg-white"
+                : "border border-transparent bg-zinc-900 hover:bg-zinc-800"
+              : pillIsDark
+                ? "border border-white/10 bg-zinc-900/85 shadow-black/30 backdrop-blur-xl"
+                : "border border-zinc-200/80 bg-white/85 shadow-black/40 backdrop-blur-xl"
           }`}
-        ></span>
+        >
+          {/* Kilau menyapu saat kembali jadi pill */}
+          <motion.span
+            layout
+            aria-hidden="true"
+            transition={islandTransition}
+            style={{ borderRadius: 9999 }}
+            className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+          >
+            <AnimatePresence>
+              {sweepId && (
+                <motion.span
+                  key={sweepId}
+                  className={`absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent to-transparent ${
+                    pillIsDark ? "via-white/40" : "via-black/15"
+                  }`}
+                  initial={{ x: "-120%" }}
+                  animate={{ x: "420%" }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.95, ease: [0.65, 0, 0.35, 1] }}
+                />
+              )}
+            </AnimatePresence>
+          </motion.span>
 
-        {/* Full Desktop Navbar Links */}
-        <AnimatePresence>
-          {showFullNavbar && !isMobile && (
-            <motion.nav
-              initial={{ opacity: 0, y: -15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
-              className="hidden md:flex gap-6 lg:gap-8 items-center top-8 pointer-events-auto absolute left-1/2 -translate-x-1/2"
-            >
+          <AnimatePresence initial={false} mode="popLayout">
+            {isCompact ? (
+              <motion.button
+                key="island-compact"
+                layout="position"
+                type="button"
+                aria-pressed={isOpen}
+                aria-label="Menu"
+                onClick={() => setIsOpen((prev) => !prev)}
+                initial={{ opacity: 0, scale: 0, rotate: -220, filter: "blur(8px)" }}
+                animate={{ opacity: 1, scale: 1, rotate: 0, filter: "blur(0px)" }}
+                exit={{
+                  opacity: 0,
+                  scale: 0,
+                  rotate: 220,
+                  filter: "blur(8px)",
+                  transition: contentTransition,
+                }}
+                transition={iconTransition}
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.85 }}
+                className={`group flex h-[68px] w-[68px] items-center justify-center cursor-none cursor-target ${
+                  isDarkMode ? "text-zinc-900" : "text-white"
+                }`}
+              >
+                <span className="sr-only">Menu</span>
+                <svg
+                  className="pointer-events-none h-7 w-7 fill-current"
+                  viewBox="0 0 16 16"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <rect
+                    className="origin-center -translate-y-[5px] translate-x-[7px] transition-all duration-300 ease-[cubic-bezier(.5,.85,.25,1.1)] group-[[aria-pressed=true]]:translate-x-0 group-[[aria-pressed=true]]:translate-y-0 group-[[aria-pressed=true]]:rotate-[315deg]"
+                    y="7"
+                    width="9"
+                    height="2"
+                    rx="1"
+                  ></rect>
+                  <rect
+                    className="origin-center transition-all duration-300 ease-[cubic-bezier(.5,.85,.25,1.8)] group-[[aria-pressed=true]]:rotate-45"
+                    y="7"
+                    width="16"
+                    height="2"
+                    rx="1"
+                  ></rect>
+                  <rect
+                    className="origin-center translate-y-[5px] transition-all duration-300 ease-[cubic-bezier(.5,.85,.25,1.1)] group-[[aria-pressed=true]]:translate-y-0 group-[[aria-pressed=true]]:-rotate-[225deg]"
+                    y="7"
+                    width="9"
+                    height="2"
+                    rx="1"
+                  ></rect>
+                </svg>
+              </motion.button>
+            ) : (
+              <motion.nav
+                key="island-full"
+                layout="position"
+                initial={{
+                  opacity: 0,
+                  scale: 0.6,
+                  letterSpacing: "0.4em",
+                  filter: "blur(12px)",
+                }}
+                animate={{
+                  opacity: 1,
+                  scale: 1,
+                  letterSpacing: "0em",
+                  filter: "blur(0px)",
+                }}
+                exit={{
+                  opacity: 0,
+                  scale: 0.3,
+                  x: 220,
+                  filter: "blur(14px)",
+                }}
+                transition={contentTransition}
+                className="flex items-center gap-6 whitespace-nowrap py-2 pl-6 pr-2 lg:gap-8"
+              >
               {[
                 "/all-projects",
                 "/certificates",
@@ -406,7 +652,7 @@ export default function Header() {
                   <button
                     onClick={() => handleNavigation("/")}
                     className={`relative group px-2 py-1 text-sm font-bold uppercase tracking-widest cursor-none cursor-target transition-colors duration-300 ${
-                      isDarkMode
+                      pillIsDark
                         ? "text-zinc-400 hover:text-white"
                         : "text-zinc-500 hover:text-zinc-900"
                     }`}
@@ -414,14 +660,14 @@ export default function Header() {
                     <span>Home</span>
                     <span
                       className={`absolute bottom-0 left-1/2 w-0 h-[2px] -translate-x-1/2 transition-all duration-300 group-hover:w-full ${
-                        isDarkMode ? "bg-white" : "bg-zinc-900"
+                        pillIsDark ? "bg-white" : "bg-zinc-900"
                       }`}
                     ></span>
                   </button>
 
                   <div
                     className={`h-4 w-[1px] ${
-                      isDarkMode ? "bg-zinc-700" : "bg-gray-300"
+                      pillIsDark ? "bg-zinc-700" : "bg-gray-300"
                     }`}
                   ></div>
 
@@ -440,10 +686,10 @@ export default function Header() {
                         onClick={() => handleNavigation(item.link)}
                         className={`relative group px-2 py-1 text-sm font-bold uppercase tracking-widest cursor-none cursor-target transition-colors duration-300 flex items-center gap-2 ${
                           isActive
-                            ? isDarkMode
+                            ? pillIsDark
                               ? "text-emerald-400"
                               : "text-emerald-600"
-                            : isDarkMode
+                            : pillIsDark
                               ? "text-zinc-400 hover:text-white"
                               : "text-zinc-500 hover:text-zinc-900"
                         }`}
@@ -460,7 +706,7 @@ export default function Header() {
                         {!isActive && (
                           <span
                             className={`absolute bottom-0 left-1/2 w-0 h-[2px] -translate-x-1/2 transition-all duration-300 group-hover:w-full ${
-                              isDarkMode ? "bg-white" : "bg-zinc-900"
+                              pillIsDark ? "bg-white" : "bg-zinc-900"
                             }`}
                           ></span>
                         )}
@@ -479,7 +725,7 @@ export default function Header() {
                       key={item.name}
                       onClick={() => handleNavigation(item.link)}
                       className={`relative group px-2 py-1 text-sm font-bold uppercase tracking-widest cursor-none cursor-target transition-colors duration-300 ${
-                        isDarkMode
+                        pillIsDark
                           ? "text-zinc-400 hover:text-white"
                           : "text-zinc-500 hover:text-zinc-900"
                       }`}
@@ -487,7 +733,7 @@ export default function Header() {
                       <span>{item.name}</span>
                       <span
                         className={`absolute bottom-0 left-1/2 w-0 h-[2px] -translate-x-1/2 transition-all duration-300 group-hover:w-full ${
-                          isDarkMode ? "bg-white" : "bg-zinc-900"
+                          pillIsDark ? "bg-white" : "bg-zinc-900"
                         }`}
                       ></span>
                     </button>
@@ -499,7 +745,7 @@ export default function Header() {
                         setIsDesktopShowcaseOpen(!isDesktopShowcaseOpen)
                       }
                       className={`relative group px-2 py-1 flex items-center gap-1 text-sm font-bold uppercase tracking-widest cursor-none cursor-target transition-colors duration-300 ${
-                        isDarkMode
+                        pillIsDark
                           ? isDesktopShowcaseOpen
                             ? "text-white"
                             : "text-zinc-400 hover:text-white"
@@ -517,7 +763,7 @@ export default function Header() {
                       />
                       <span
                         className={`absolute bottom-0 left-1/2 w-0 h-[2px] -translate-x-1/2 transition-all duration-300 group-hover:w-full ${
-                          isDarkMode ? "bg-white" : "bg-zinc-900"
+                          pillIsDark ? "bg-white" : "bg-zinc-900"
                         }`}
                       ></span>
                     </button>
@@ -616,7 +862,7 @@ export default function Header() {
                   <button
                     onClick={() => handleNavigation("#contact")}
                     className={`relative group px-2 py-1 text-sm font-bold uppercase tracking-widest cursor-none cursor-target transition-colors duration-300 ${
-                      isDarkMode
+                      pillIsDark
                         ? "text-zinc-400 hover:text-white"
                         : "text-zinc-500 hover:text-zinc-900"
                     }`}
@@ -624,7 +870,7 @@ export default function Header() {
                     <span>Contact</span>
                     <span
                       className={`absolute bottom-0 left-1/2 w-0 h-[2px] -translate-x-1/2 transition-all duration-300 group-hover:w-full ${
-                        isDarkMode ? "bg-white" : "bg-zinc-900"
+                        pillIsDark ? "bg-white" : "bg-zinc-900"
                       }`}
                     ></span>
                   </button>
@@ -633,7 +879,7 @@ export default function Header() {
 
               <div
                 className={`h-4 w-[1px] ml-2 ${
-                  isDarkMode ? "bg-zinc-700" : "bg-gray-300"
+                  pillIsDark ? "bg-zinc-700" : "bg-gray-300"
                 }`}
               ></div>
 
@@ -642,74 +888,16 @@ export default function Header() {
                 onClick={handleDarkModeToggle}
                 disabled={isThemeChanging}
               />
-            </motion.nav>
-          )}
-        </AnimatePresence>
-
-        {/* Floating Hamburger Icon */}
-        <motion.div
-          initial={false}
-          animate={{
-            opacity: showFullNavbar && !isMobile ? 0 : 1,
-            scale: showFullNavbar && !isMobile ? 0.5 : 1,
-            x: showFullNavbar && !isMobile ? 40 : 0,
-          }}
-          transition={{
-            type: "spring",
-            stiffness: 300,
-            damping: 20,
-          }}
-          whileHover={showFullNavbar && !isMobile ? {} : { scale: 1.08 }}
-          whileTap={showFullNavbar && !isMobile ? {} : { scale: 0.85 }}
-          className={`pointer-events-auto p-5 cursor-none cursor-target rounded-full shadow-xl ${
-            showFullNavbar && !isMobile
-              ? "absolute right-12 pointer-events-none"
-              : "relative"
-          } ${
-            isDarkMode
-              ? "bg-zinc-100 hover:bg-white"
-              : "bg-zinc-900 hover:bg-zinc-800"
-          }`}
-        >
-          <button
-            type="button"
-            aria-pressed={isOpen}
-            aria-label="Menu"
-            onClick={() => setIsOpen((prev) => !prev)}
-            className={`group flex h-7 w-7 items-center justify-center ${
-              isDarkMode ? "text-zinc-900" : "text-white"
-            }`}
-          >
-            <span className="sr-only">Menu</span>
-            <svg
-              className="pointer-events-none h-7 w-7 fill-current"
-              viewBox="0 0 16 16"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <rect
-                className="origin-center -translate-y-[5px] translate-x-[7px] transition-all duration-300 ease-[cubic-bezier(.5,.85,.25,1.1)] group-[[aria-pressed=true]]:translate-x-0 group-[[aria-pressed=true]]:translate-y-0 group-[[aria-pressed=true]]:rotate-[315deg]"
-                y="7"
-                width="9"
-                height="2"
-                rx="1"
-              ></rect>
-              <rect
-                className="origin-center transition-all duration-300 ease-[cubic-bezier(.5,.85,.25,1.8)] group-[[aria-pressed=true]]:rotate-45"
-                y="7"
-                width="16"
-                height="2"
-                rx="1"
-              ></rect>
-              <rect
-                className="origin-center translate-y-[5px] transition-all duration-300 ease-[cubic-bezier(.5,.85,.25,1.1)] group-[[aria-pressed=true]]:translate-y-0 group-[[aria-pressed=true]]:-rotate-[225deg]"
-                y="7"
-                width="9"
-                height="2"
-                rx="1"
-              ></rect>
-            </svg>
-          </button>
+              </motion.nav>
+            )}
+          </AnimatePresence>
         </motion.div>
+
+        {/* Ledakan partikel saat mendarat jadi hamburger */}
+        <AnimatePresence>
+          {burstId && <IslandBurst key={burstId} isDarkMode={isDarkMode} />}
+        </AnimatePresence>
+        </div>
       </div>
 
       {/* Overlay */}
